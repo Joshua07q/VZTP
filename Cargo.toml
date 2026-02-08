@@ -1,0 +1,35 @@
+[package]
+name = "vztp"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Valentine Zero-Trust Protocol: no mutual signature, no Valentine."
+
+[dependencies]
+anyhow = "1"
+thiserror = "2"
+clap = { version = "4.5", features = ["derive"] }
+tokio = { version = "1.44", features = ["macros", "rt-multi-thread", "time", "signal"] }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+chrono = { version = "0.4", features = ["serde"] }
+url = "2"
+rand = "0.8"
+base64 = "0.22"
+blake3 = "1.6"
+zeroize = "1.7"
+
+colored = "2.1"
+qrcode = "0.14"
+
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+reqwest = { version = "0.12", features = ["json", "rustls-tls"] }
+oauth2 = "4.4"
+axum = { version = "0.7", features = ["macros"] }
+
+# X / Twitter API v2 (required by spec)
+twapi-v2 = "0.21"
+
