@@ -5,6 +5,16 @@ edition = "2024"
 license = "MIT"
 description = "Valentine Zero-Trust Protocol: no mutual signature, no Valentine."
 
+[features]
+# Default stays "core": CLI + storage + crypto + ledger + local verifier.
+default = []
+# Enable X/Twitter integration (OAuth2 + API calls).
+x = ["dep:reqwest", "dep:oauth2"]
+# Enable NetLove capture/analyze commands.
+netlove = ["dep:pcap", "dep:dns-parser", "dep:pcap-parser", "dep:if-addrs"]
+# Enable Linux-only firewall integration for `vztp net guard --mode block`.
+netfilter = ["dep:libc"]
+
 [dependencies]
 anyhow = "1"
 thiserror = "2"
@@ -16,20 +26,37 @@ serde_json = "1"
 
 chrono = { version = "0.4", features = ["serde"] }
 url = "2"
-rand = "0.8"
 base64 = "0.22"
 blake3 = "1.6"
 zeroize = "1.7"
+rand_core = { version = "0.6", features = ["std"] }
+ed25519-dalek = { version = "2", features = ["rand_core"] }
 
-colored = "2.1"
+colored = "3.1.1"
 qrcode = "0.14"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
 
-rusqlite = { version = "0.32", features = ["bundled"] }
+rusqlite = { version = "0.38.0", features = ["bundled"] }
 
-reqwest = { version = "0.12", features = ["json", "rustls-tls"] }
-oauth2 = "4.4"
-axum = { version = "0.7", features = ["macros"] }
-
+reqwest = { version = "0.12", optional = true, default-features = false, features = ["json", "rustls-tls"] }
+oauth2 = { version = "5.0.0", optional = true, features = ["reqwest"] }
+axum = { version = "0.8.8", features = ["macros"] }
+dirs = "6"
 # X / Twitter API v2 (required by spec)
-twapi-v2 = "0.21"
+pcap = { version = "2", optional = true }
+dns-parser = { version = "0.8", optional = true }
+pcap-parser = { version = "0.16", optional = true }
+if-addrs = { version = "0.13", optional = true }
+libc = { version = "0.2", optional = true }
 
+[profile.dev]
+# This project is often run on low-disk Windows setups. Keep build artifacts small.
+debug = 0
+incremental = false
+
+[profile.dev.package."*"]
+debug = 0
+
+[profile.release]
+debug = 0
+strip = true
